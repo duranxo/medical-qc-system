@@ -1,0 +1,20 @@
+{
+  "name": "medical-record-qc-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "病历信息管理与统计分析系统 - 多人共享后端 API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

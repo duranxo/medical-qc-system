@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="1fAOPsE63im4AQdrXNO8DG">
+<head data-page-node-id="dQPy2HdfC4pWDBJmuWpLuy">
+<meta charset="UTF-8" data-page-node-id="uRWMlr0R1JrMjLgGJaFiwJ">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ROoxJFO4GffCADkNXZLgt8">
+<title>病历信息管理与统计分析系统</title>
+<style>
+  :root{
+    --primary:#2563eb; --primary-dark:#1d4ed8; --teal:#0d9488; --amber:#f59e0b;
+    --red:#ef4444; --purple:#8b5cf6; --bg:#f1f5f9; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --line:#e2e8f0; --shadow:0 4px 18px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+  .app{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+  header.top{background:linear-gradient(120deg,#1e3a8a,#2563eb 55%,#0d9488);color:#fff;border-radius:16px;padding:24px 28px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden}
+  header.top::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+  header.top h1{font-size:23px;font-weight:700;letter-spacing:.5px}
+  header.top p{opacity:.85;margin-top:5px;font-size:13px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:2px 10px;border-radius:20px;font-size:12px;margin-top:10px}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab-btn{border:1px solid var(--line);background:#fff;color:var(--muted);padding:10px 20px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:.18s}
+  .tab-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+  .tab-content{display:none}
+  .tab-content.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px;border:1px solid #eef2f7}
+  .card h2{font-size:17px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:4px;height:18px;background:var(--primary);border-radius:3px}
+  .card .sub{color:var(--muted);font-size:12px;margin-bottom:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+  .quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;border:1px solid var(--line);border-radius:10px;padding:14px;background:#f8fafc}
+  @media(max-width:860px){.quality-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.quality-grid{grid-template-columns:1fr}}
+  .quality-grid select{min-height:36px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 22px}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  label.field{display:block;font-weight:600;margin-bottom:7px;font-size:13px}
+  label.field .req{color:var(--red)}
+  input[type=text],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  textarea{resize:vertical;min-height:78px}
+  .defects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fafc;max-height:230px;overflow:auto}
+  @media(max-width:760px){.defects{grid-template-columns:repeat(2,1fr)}}
+  .chk{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;user-select:none;padding:3px 2px;border-radius:6px}
+  .chk:hover{background:#e8f0fe}
+  .chk input{width:15px;height:15px;accent-color:var(--primary)}
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:600;transition:.15s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-ghost{background:#f1f5f9;color:var(--muted);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#e2e8f0;color:var(--text)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-teal:hover{filter:brightness(.92)}
+  .btn-danger{background:#fff1f2;color:var(--red);border:1px solid #fecdd3}
+  .btn-danger:hover{background:#ffe4e6}
+  .btn-sm{padding:5px 11px;font-size:12px;border-radius:7px}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar input{max-width:300px}
+  .count-tip{color:var(--muted);font-size:12px;margin-left:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8fafc;color:var(--muted);font-weight:600;position:sticky;top:0}
+  tr:hover td{background:#fafcff}
+  .tag{display:inline-block;background:#e8f0fe;color:var(--primary-dark);padding:2px 8px;border-radius:6px;font-size:12px;margin:2px 3px 2px 0;white-space:nowrap}
+  .tag.none{background:#f1f5f9;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:38px 10px}
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+  @media(max-width:1000px){.metrics{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:linear-gradient(160deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .metric .num{font-size:26px;font-weight:700;color:var(--primary);line-height:1.2}
+  .metric .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.charts{grid-template-columns:1fr}}
+  .chart-box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+  .chart-box h3{font-size:14px;margin-bottom:12px;color:var(--text)}
+  .chart-svg{width:100%;height:auto;display:block}
+  .axis-label{font-size:12px;fill:#475569}
+  .bar-value{font-size:12px;fill:#1e293b;font-weight:700}
+  .empty-chart{color:var(--muted);text-align:center;padding:30px;font-size:13px}
+  .donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .legend{flex:1;min-width:130px;font-size:12px}
+  .legend div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .note{background:#eff6ff;border-left:3px solid var(--primary);padding:10px 14px;border-radius:0 8px 8px 0;color:#334155;font-size:12px;margin-top:14px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:10px 20px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .row-actions{white-space:nowrap}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  .filter-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .filter-title{font-weight:700;color:var(--text);font-size:13px}
+  .filter-bar input[type=month]{width:155px;padding:8px 10px;font-size:13px}
+  .sep{color:var(--muted)}
+  .quick{display:flex;gap:5px;flex-wrap:wrap}
+  .qbtn{border:1px solid var(--line);background:#f8fafc;color:var(--muted);padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600}
+  .qbtn:hover{border-color:var(--primary);color:var(--primary)}
+  .qbtn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .filter-status{margin-left:auto;color:var(--muted);font-size:12px}
+  .month-row{cursor:pointer}
+  .detail-row td{background:#f8fafc;padding:10px 16px}
+  .detail-table{font-size:12px}
+  .detail-table th{background:#eef2f7;position:static}
+  .detail-table td,.detail-table th{padding:6px 9px}
+  .mini-tag{display:inline-block;background:#e8f0fe;color:var(--primary-dark);border-radius:5px;padding:1px 6px;font-size:11px;margin:1px}
+  .month-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+  .month-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .mchip{border:1px solid var(--line);background:#fff;color:var(--muted);padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600}
+  .mchip:hover{border-color:var(--primary);color:var(--primary)}
+  .mchip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .mchip.custom{background:#fff7ed;border-color:#fed7aa;color:#c2410c;cursor:default}
+  .month-filter select{width:auto;min-width:118px;padding:5px 28px 5px 10px;font-size:12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text)}
+  .st{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;white-space:nowrap}
+  .st-ok{background:#dcfce7;color:#166534}
+  .st-warn{background:#fef3c7;color:#92400e}
+  .st-no{background:#fee2e2;color:#991b1b}
+  .st-empty{background:#f1f5f9;color:#64748b}
+  .attr-filter label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .attr-filter select{max-width:150px}
+  .login-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:120;padding:20px}
+  .login-mask.hidden{display:none}
+  .login-card{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(15,23,42,.25)}
+  .login-card h2{font-size:18px;margin-bottom:6px}
+  .login-card p{color:var(--muted);font-size:12px;margin-bottom:18px}
+  .login-card .field{margin-top:12px}
+  .login-card button{width:100%;margin-top:18px}
+  .login-err{color:var(--red);font-size:12px;margin-top:10px;min-height:18px}
+  .user-box{position:absolute;right:26px;top:24px;text-align:right;font-size:12px;z-index:2}
+  .user-box .u{display:block;font-weight:600}
+  .user-box button{margin-top:6px;padding:4px 10px;font-size:11px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .role-tag{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:6px}
+  .user-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+  .user-row:last-child{border-bottom:none}
+  .user-row .user-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .user-row .pwd-box{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%;margin-top:2px}
+  .user-row .pwd-box input{max-width:180px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+  .user-row .pwd-tip{width:100%;color:var(--muted);font-size:11px}
+  .about-btn{position:relative;z-index:130;border:1px dashed #94a3b8;background:rgba(255,255,255,.9);color:var(--primary);padding:10px 20px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:.18s}
+  .about-btn:hover{border-color:var(--primary);background:#eff6ff}
+  .about-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+  .about-mask.hidden{display:none}
+  .about-card{position:relative;background:#fff;border-radius:16px;padding:28px 32px 24px;width:100%;max-width:420px;text-align:center;box-shadow:0 20px 60px rgba(15,23,42,.25)}
+  .about-close{position:absolute;right:12px;top:10px;background:transparent;color:var(--muted);font-size:22px;padding:2px 8px;border-radius:6px}
+  .about-close:hover{background:#f1f5f9;color:var(--text)}
+  .about-logo img{width:72px;height:72px;object-fit:contain;border-radius:16px;background:#f8fafc;padding:6px}
+  .about-card h2{font-size:18px;margin-top:12px}
+  .about-ver{display:inline-block;background:#e8f0fe;color:var(--primary-dark);border-radius:20px;padding:2px 12px;font-size:12px;margin-top:6px}
+  .about-list{margin:18px 0;text-align:left;border-top:1px solid var(--line)}
+  .about-list div{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+  .about-list dt{width:76px;flex:none;color:var(--muted);font-weight:600}
+  .about-list dd{margin:0;color:var(--text)}
+  .about-ok{width:100%;margin-top:2px}
+  @media(max-width:520px){.about-card{padding:24px 20px}}
+</style>
+</head>
+<body data-page-node-id="SezUCKa3o1iv0toLSXgBxG">
+<div class="app" data-page-node-id="LSxkQHPXDxXZE5RbeFHXRD">
+  <header class="top" data-page-node-id="WmvKNEQ0wKyapJCORkG3d3">
+    <h1 data-page-node-id="eO8Tu0FO7mDXymAhby5KVQ">病历信息管理与统计分析系统</h1>
+    <p data-page-node-id="m5fXotJAjGqDh3Q0EBHhS1">录入住院号、患者姓名、出院科室与病历缺陷，自动完成数据统计与可视化分析</p>
+    <span class="badge" id="serverBadge">多人共享模式 · 数据保存在服务器数据库</span>
+    <div class="user-box" id="userBox" style="display:none"><span class="u" id="userName"></span><button type="button" id="logoutBtn">退出登录</button></div>
+  </header>
+
+  <nav class="tabs" data-page-node-id="atYZDLoJFfCjCkz5PUowHb">
+    <button class="tab-btn active" data-tab="entry" data-page-node-id="WHA9Feuk9ikO5aiJvIAVB5">病历录入</button>
+    <button class="tab-btn" data-tab="list" data-page-node-id="sI7jUzPRo3eznuSLUjSUky">数据列表</button>
+    <button class="tab-btn" data-tab="stats" data-page-node-id="NOlwSVV87vv2tOCB8qkAVT">统计分析</button>
+    <button class="tab-btn" data-tab="data" data-page-node-id="Mm5YrOwxAQOaNaT0slGOx5">数据管理</button>
+    <button type="button" class="about-btn" id="aboutBtn">关于</button>
+  </nav>
+
+  <div class="filter-bar" id="filterBar">
+    <span class="filter-title">出院日期筛选</span>
+    <input type="month" id="filterStart">
+    <span class="sep">至</span>
+    <input type="month" id="filterEnd">
+    <div class="quick">
+      <button class="qbtn active" data-range="all">全部</button>
+      <button class="qbtn" data-range="thisMonth">本月</button>
+      <button class="qbtn" data-range="last3">近3个月</button>
+      <button class="qbtn" data-range="last6">近6个月</button>
+      <button class="qbtn" data-range="thisYear">本年</button>
+    </div>
+    <button class="btn-ghost btn-sm" id="resetFilterBtn">重置</button>
+    <button class="btn-teal btn-sm" id="exportFilteredBtn">导出筛选结果</button>
+    <span class="filter-status" id="filterStatus"></span>
+  </div>
+
+  <!-- 录入 -->
+  <section class="tab-content active" id="entry" data-page-node-id="EOk5yMJn0xRQfV5C9LaNGa">
+    <div class="card" data-page-node-id="BeyZ4lVAVlfbIlmpPOEkwo">
+      <h2 data-page-node-id="z3g3W62saulwE7aJDFcMPG">病历基本信息录入</h2>
+      <div class="sub" data-page-node-id="4LIuJMHh1nDpBw9vWGR353">带 <span style="color:#ef4444" data-page-node-id="H7F6JEaFFR058TWi3jx5uT">*</span> 为必填项；病历缺陷可多选，用于后续分类统计</div>
+      <form id="entryForm" autocomplete="off" data-page-node-id="RMS414iF5uHQiVcx3G9BKt">
+        <div class="grid2" data-page-node-id="pQzbVUBFG0d2UPTRjOvBSk">
+          <div data-page-node-id="nO3Mux8Jr6XzwsMcGxTaKY">
+            <label class="field" for="admissionNo" data-page-node-id="n7agWUtT1P2VR4xj7s2Gic">住院号 <span class="req" data-page-node-id="tUGca9bEcUsXRiR0svY6Mj">*</span></label>
+            <input type="text" id="admissionNo" placeholder="例如：2026031521" data-page-node-id="nh2E1nGg2EQOo35XA1Kk4y">
+          </div>
+          <div data-page-node-id="yKB9PFTM5UyQGdDuE1vfMT">
+            <label class="field" for="patientName" data-page-node-id="oHagkx6BsiQC6ueNgn8elt">患者姓名 <span class="req" data-page-node-id="OBu5BONB0FSs7leiRu5vWZ">*</span></label>
+            <input type="text" id="patientName" placeholder="例如：张某某" data-page-node-id="d1HMw6TN55Ga9eTFaMAyeB">
+          </div>
+          <div data-page-node-id="YSggiFbuDPgCloCj9Idsiq">
+            <label class="field" for="department" data-page-node-id="JKzKvrxPl36rI4rsTZlqsT">出院科室 <span class="req" data-page-node-id="7bebFcgdwTbYEAlpCGqK1D">*</span></label>
+            <input type="text" id="department" list="deptList" placeholder="选择或输入科室" data-page-node-id="Vdt1Xro7VoknC7nYWC7Qgr">
+            <datalist id="deptList" data-page-node-id="9TLwLKih1kDb1NdyFrjZLq"></datalist>
+          </div>
+          <div data-page-node-id="rwEyyhGTaDj4PtuGIggWA6">
+            <label class="field" for="dischargeDate" data-page-node-id="QDbQ1R2yhaZOxtFnD6I5cm">出院日期</label>
+            <input type="date" id="dischargeDate" data-page-node-id="SanSopq1S0NTkjF2ILZoSK">
+            <div class="hint" data-page-node-id="DE861bpmYyKotb4ClHQt1r">填写后可生成月度趋势分析</div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:18px">
+          <div>
+            <label class="field" for="doctor">主管医生</label>
+            <input type="text" id="doctor" list="doctorList" placeholder="选择或输入主管医生">
+            <datalist id="doctorList"></datalist>
+          </div>
+          <div>
+            <label class="field" for="qcPerson">质控人</label>
+            <input type="text" id="qcPerson" list="qcList" placeholder="选择或输入质控人">
+            <datalist id="qcList"></datalist>
+          </div>
+          <div>
+            <label class="field" for="feedback">是否反馈科室</label>
+            <select id="feedback"><option value="">未填写</option><option value="已反馈">已反馈</option><option value="未反馈">未反馈</option></select>
+          </div>
+          <div>
+            <label class="field" for="rectify">是否整改</label>
+            <select id="rectify"><option value="">未填写</option><option value="已整改">已整改</option><option value="整改中">整改中</option><option value="未整改">未整改</option></select>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:7px">
+            <label class="field" style="margin:0">专项质控核查（14 项）</label>
+            <button type="button" class="btn-ghost btn-sm" id="fillQualityBtn">全部设为合规</button>
+            <span class="hint" style="margin:0">不涉及的检查项可留空，留空不计入合格率</span>
+          </div>
+          <div class="quality-grid" id="qualityBox"></div>
+        </div>
+        <div style="margin-top:20px" data-page-node-id="IoKszZ4GyrfawOPOgpvYWD">
+          <label class="field" data-page-node-id="CL2afzc3l9UyxVFdfN2fET">病历缺陷（可多选，留空表示无缺陷）</label>
+          <div class="defects" id="defectBox" data-page-node-id="A0wLdKGTLmMTHJmm77clJb"></div>
+        </div>
+        <div style="margin-top:16px" data-page-node-id="wJ3pvAX32Swy3XApgT0WxE">
+          <label class="field" for="note" data-page-node-id="pyvbBcvG0ouhIMy72LZgG7">缺陷描述 / 备注</label>
+          <textarea id="note" placeholder="可补充具体缺陷情况，例如：主诉与现病史不符，查体未记录生命体征"></textarea>
+        </div>
+        <div class="actions" data-page-node-id="0XdAio3pFBg1oLc70C5MEk">
+          <button type="submit" class="btn-primary" id="submitBtn" data-page-node-id="d51EJ8KuoOE5A09nEBnfkg">保存记录</button>
+          <button type="button" class="btn-ghost" id="cancelEditBtn" style="display:none" data-page-node-id="jx2RJvBzfCCPHxVReAmgon">取消编辑</button>
+          <span class="hint" id="entryHint">录入的数据会立即保存到服务器数据库，所有授权用户共享</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 列表 -->
+  <section class="tab-content" id="list" data-page-node-id="pIAjEyeKkTl8ShXG087Dqo">
+    <div class="card" data-page-node-id="69aWotXf8RVJPDz7bghliU">
+      <h2 data-page-node-id="YEbJvQ3Z1e34lWsjAipFh0">病历数据列表</h2>
+      <div class="sub" data-page-node-id="PUc3LBiH8JI8MCLlCx2JEu">支持按住院号、姓名、科室、缺陷关键词检索；可编辑或删除记录</div>
+      <div class="toolbar" data-page-node-id="DFVoqNRBSh8wJfoQLSRKjY">
+        <input type="text" id="searchInput" placeholder="输入关键词搜索…" data-page-node-id="PJwA3bizu5q92sHYfOY3zy">
+        <span class="count-tip" id="listCount" data-page-node-id="uuTEWdsf3YUDF8elzR3m8D"></span>
+      </div>
+      <div style="overflow-x:auto" data-page-node-id="jRUNBzrsjBYLiVVGpQCLwS">
+        <table data-page-node-id="jMN1KN95f0hIxLL67IJ3g6">
+          <thead data-page-node-id="caju6oCqCdbAN4u9Z5cqfk"><tr data-page-node-id="pJEcHBtCzFeQPQNWrUGe8n"><th data-page-node-id="mfKtQtOTrAEbhuH9XHd03p">住院号</th><th data-page-node-id="zHonqEAwH2jCklvlsp5mG4">患者姓名</th><th data-page-node-id="412MjGFYBxzNgtARVVP3MP">出院科室</th><th>主管医生</th><th>质控人</th><th data-page-node-id="dYdj2sbBeipxG5VolXugfh">病历缺陷</th><th>质控核查</th><th data-page-node-id="3X0dfjkK7CsvjBm1EehHxa">出院日期</th><th>出院月份</th><th>是否反馈科室</th><th>是否整改</th><th data-page-node-id="m6nFnaapU0i9Jw0FJQmSoZ">录入时间</th><th data-page-node-id="h6mvgy3SOlR4kDDjONCnih">操作</th></tr></thead>
+          <tbody id="tableBody" data-page-node-id="u4cB2AvVqYaWTzceFT3rlN"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="tab-content" id="stats" data-page-node-id="F3POnhwp6FilMGWtQC0MpE">
+    <div class="card" data-page-node-id="5iAJpI6FBoYHJKkFB0d3Va">
+      <h2 data-page-node-id="9ydyIzqsdi45qJ8EYWlmRw">统计概览</h2>
+      <div class="sub" data-page-node-id="xc30zf1A03SjcMAI6xPbRn">基于当前筛选记录实时计算</div>
+      <div class="month-filter" id="statsMonthFilter">
+        <span class="filter-title">统计月份</span>
+        <div class="month-chips" id="monthChips"></div>
+        <select id="statsMonthSelect" aria-label="选择统计月份"></select>
+        <span class="filter-status" id="statsFilterStatus"></span>
+      </div>
+      <div class="month-filter attr-filter" id="attrFilter">
+        <span class="filter-title">质控筛选</span>
+        <label>主管医生 <select id="fDoctor"></select></label>
+        <label>质控人 <select id="fQc"></select></label>
+        <label>是否反馈科室 <select id="fFeedback"></select></label>
+        <label>是否整改 <select id="fRectify"></select></label>
+        <button class="btn-ghost btn-sm" id="resetAttrBtn">重置筛选</button>
+        <button class="btn-teal btn-sm" id="exportStatsXlsxBtn">导出当前统计 Excel</button>
+        <span class="filter-status" id="attrFilterStatus"></span>
+      </div>
+      <div class="hint" style="margin:-8px 0 14px">本组筛选仅作用于统计页；各下拉选项直接取自录入页已保存的数据，新增医生或质控人后保存即自动出现。</div>
+      <div class="metrics" id="metrics" data-page-node-id="34LAwdtqRQ1FwAO55yWFor"></div>
+      <div class="charts" data-page-node-id="DTs0POdiwTcXEskpsGuN3p">
+        <div class="chart-box" data-page-node-id="GUqEnwECe72SxJ3eW4jcCD"><h3 data-page-node-id="3OBOGmNXTzA4N8mYGnSDaf">病历缺陷类型分布</h3><div id="chartDefect" data-page-node-id="PyjayMpVC71YKcoTyN2x5w"></div></div>
+        <div class="chart-box" data-page-node-id="w6g2ghMlqzCQZmPGfqOtaP"><h3 data-page-node-id="a4lKQcjCdEvZiVNH2prrEo">出院科室记录数分布</h3><div id="chartDept" data-page-node-id="Z2sG5spkuhlELIYQOwrPgl"></div></div>
+        <div class="chart-box" data-page-node-id="DtZ3ZgruKq3OjBZV44ywot"><h3 data-page-node-id="wPb3c4VFX1M4Ud1sB2ELLO">各科室缺陷数量</h3><div id="chartDeptDefect" data-page-node-id="Cb7N8A3AFUdgmenGttVvYO"></div></div>
+        <div class="chart-box" data-page-node-id="S9DlUBNfAFKvD4oD1q94Fa"><h3 data-page-node-id="qJVY6mNHBsRqFgunavTt69">缺陷类型占比</h3><div id="chartDonut" data-page-node-id="q11oKrbPdz1oncHHTELqF7"></div></div>
+        <div class="chart-box"><h3>是否反馈科室（病历数）</h3><div id="chartFeedback"></div></div>
+        <div class="chart-box"><h3>是否整改（病历数）</h3><div id="chartRectify"></div></div>
+        <div class="chart-box"><h3>主管医生缺陷数</h3><div id="chartDoctor"></div></div>
+        <div class="chart-box"><h3>质控人工作量（病历数）</h3><div id="chartQc"></div></div>
+        <div class="chart-box"><h3>各质控项合格率（低→高）</h3><div id="chartQuality"></div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>专项质控核查明细（14 项）</h3><div id="qualityTable"></div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>按出院科室统计专项质控核查（点击行展开病历）</h3><div id="qualityDeptTable"></div><div class="hint" style="margin-top:8px">单元格为“合规数/已填写数”，悬停可看项目全称与合格率；绿色=100%，橙色≥80%，红色&lt;80%。</div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>按主管医生统计专项质控核查（点击行展开病历）</h3><div id="qualityDoctorTable"></div><div class="hint" style="margin-top:8px">单元格为“合规数/已填写数”，悬停可看项目全称与合格率；未填写医生/科室的记录归入“未填写”组。</div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>按主管医生分组统计（点击行展开病历）</h3><div id="doctorTable"></div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>按质控人分组统计（点击行展开病历）</h3><div id="qcTable"></div></div>
+        <div class="chart-box" style="grid-column:1/-1" data-page-node-id="Xp5n9WkfEhWUFnnJKYeoUV"><h3 data-page-node-id="kRXu3FcwLmJ4t17jjuAFix">各科室缺陷统计明细</h3><div id="deptTable" data-page-node-id="lE9Ftb8keUJP8x7MIC1WBX"></div></div>
+        <div class="chart-box" style="grid-column:1/-1" data-page-node-id="QD2VuovN5HGb9E4yrWoRA0"><h3 data-page-node-id="B7hH9lX285ttwPXPYGAD4v">出院日期月度趋势</h3><div id="chartTrend" data-page-node-id="xa3Tkv9HnkMCjmw6eJNyLG"></div></div>
+        <div class="chart-box" style="grid-column:1/-1"><h3>按出院月份归集 · 月度明细（点击月份展开病历）</h3><div id="monthTable"></div><div class="hint" style="margin-top:10px">快捷时间段以数据中最新出院月份为基准；设置起止月份后，仅统计该区间内已填写出院日期的记录。</div></div>
+      </div>
+      <div class="note" data-page-node-id="BjofmslZWhrzXjBn7wSpOL">提示：缺陷统计按“缺陷类型出现的次数”计数，一份病历若勾选多个缺陷类型会分别计入。未填写出院日期的记录不参与月度归集与趋势统计。</div>
+    </div>
+  </section>
+
+  <!-- 数据管理 -->
+  <section class="tab-content" id="data" data-page-node-id="PRTG3grbttWb0m04mF1BQo">
+    <div class="card" data-page-node-id="E4Ds2AfVK7b2Odni67cvGI">
+      <h2 data-page-node-id="so2vyOpL97VDBIr66VrlNr">数据管理</h2>
+      <div class="sub" data-page-node-id="rapNj7DNWcyxurDpql64gZ">导出备份、导入恢复、载入示例数据或清空数据</div>
+      <div class="actions" style="margin-top:0" data-page-node-id="Jvfje4SKHyHraN8dH9Jk70">
+        <button class="btn-teal" id="exportXlsxBtn">导出 Excel（.xlsx）</button>
+        <button class="btn-primary" id="exportCsvBtn" data-page-node-id="CAfikXsnQfLCbUSm6C8YbH">导出 CSV（Excel）</button>
+        <button class="btn-teal" id="exportJsonBtn" data-page-node-id="UJCGRBCtKqhJdV17hMoTYL">导出 JSON 备份</button>
+        <button class="btn-ghost" onclick="document.getElementById('importFile').click()" data-page-node-id="jkxVtJfNHyjKQb5aCbT2VK">导入 JSON 备份</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" data-page-node-id="nqllyoQ5NPxN0q4aMZeBkA">
+      </div>
+      <div class="actions" data-page-node-id="LamdZupDP3pYX9tmrgBbVK">
+        <button class="btn-ghost" id="sampleBtn" data-page-node-id="GaFbg9xSrJC5EtIUeYKtHh">载入示例数据</button>
+        <button class="btn-ghost" id="migrateBtn">迁移本机旧数据到服务器</button>
+        <button class="btn-danger" id="clearBtn" data-page-node-id="KJwbe6ergCLHrlZHU6jstU">清空全部数据</button>
+      </div>
+      <div class="note">数据保存在服务器 PostgreSQL 数据库，所有已登录用户共享同一份数据。旧版本浏览器本机数据可用“迁移本机旧数据到服务器”一次性上传；导入 JSON 备份也会写入服务器。清空操作仅管理员可用且不可恢复。</div>
+    </div>
+    <div class="card" id="userPanel" style="display:none">
+      <h2>用户管理（管理员）</h2>
+      <div class="sub">新建账号；角色 admin=管理员、qc=质控员可录入修改、doctor=医生只读</div>
+      <div class="grid3">
+        <div><label class="field">账号</label><input type="text" id="newUsername" placeholder="登录账号"></div>
+        <div><label class="field">姓名</label><input type="text" id="newDisplayName" placeholder="显示名称"></div>
+        <div><label class="field">角色</label><select id="newRole"><option value="doctor">医生（只读）</option><option value="qc">质控员（可编辑）</option><option value="admin">管理员</option></select></div>
+      </div>
+      <div style="margin-top:14px"><label class="field">密码（至少 6 位）</label><input type="text" id="newPassword" placeholder="初始密码"></div>
+      <div class="actions" style="margin-top:14px"><button class="btn-primary btn-sm" id="addUserBtn">创建用户</button><button class="btn-ghost btn-sm" id="refreshUsersBtn">刷新列表</button></div>
+      <div id="userList" style="margin-top:14px"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" data-page-node-id="Gn6PvAWBnwe5WvMIAD1l6J"></div>
+
+<div class="login-mask" id="loginMask">
+  <div class="login-card">
+    <h2>病历质控系统登录</h2>
+    <p>使用管理员分配的账号登录，数据由服务器统一保存</p>
+    <label class="field" for="loginUser">账号</label>
+    <input type="text" id="loginUser" autocomplete="username" placeholder="请输入账号">
+    <label class="field" for="loginPass">密码</label>
+    <input type="password" id="loginPass" autocomplete="current-password" placeholder="请输入密码">
+    <button class="btn-primary" id="loginBtn" type="button">登录</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="about-mask hidden" id="aboutMask">
+  <div class="about-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <button type="button" class="about-close" id="aboutCloseBtn" aria-label="关闭">×</button>
+    <div class="about-logo"><img src="data:image/png;base64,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" alt="软件图标"></div>
+    <h2 id="aboutTitle">病历信息管理与统计分析系统</h2>
+    <span class="about-ver">版本 1.0</span>
+    <dl class="about-list">
+      <div><dt>软件名称</dt><dd>病历信息管理与统计分析系统</dd></div>
+      <div><dt>软件版本</dt><dd>1.0</dd></div>
+      <div><dt>发布日期</dt><dd>2026年12月3日</dd></div>
+      <div><dt>软件作者</dt><dd>阳增勰</dd></div>
+      <div><dt>许可说明</dt><dd>免费软件 · 自由使用</dd></div>
+    </dl>
+    <button type="button" class="btn-primary about-ok" id="aboutOkBtn">知道了</button>
+  </div>
+</div>
+<script>
+const STORAGE_KEY = 'medicalRecordQC.records.v1';
+const DEFECT_TYPES = ['主诉缺陷','现病史缺陷','既往史缺陷','体格检查缺陷','专科检查缺陷','诊断缺陷','诊疗计划缺陷','病程记录缺陷','手术记录缺陷','出院记录缺陷','医嘱缺陷','知情同意书缺陷','签名/日期缺陷','格式书写缺陷','其他'];
+const DEPARTMENTS = ['内科','外科','妇产科','儿科','骨科','神经内科','心血管内科','呼吸内科','消化内科','急诊科','眼科','耳鼻喉科','口腔科','皮肤科','中医科','肿瘤科','重症医学科(ICU)','麻醉科','其他'];
+const QUALITY_FIELDS = [
+  {key:'ctMri', label:'CT/MRI检查记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'pathology', label:'病理检查记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'culture', label:'细菌培养检查记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'antibiotic', label:'抗菌药物使用记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'chemo', label:'恶性肿瘤化学治疗记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'radiotherapy', label:'恶性肿瘤放射治疗记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'surgery', label:'手术相关记录是否完整', options:['完整','不完整'], good:'完整'},
+  {key:'implant', label:'植入物相关记录是否符合', options:['符合','不符合'], good:'符合'},
+  {key:'bloodUse', label:'临床用血记录是否完整', options:['完整','不完整'], good:'完整'},
+  {key:'rounds', label:'医师查房记录是否完整', options:['完整','不完整'], good:'完整'},
+  {key:'rescue', label:'患者抢救记录是否完整', options:['完整','不完整'], good:'完整'},
+  {key:'copy', label:'是否不合理复制病历', options:['是','否'], good:'否'},
+  {key:'consent', label:'是否知情同意书规范签署', options:['是','否'], good:'是'},
+  {key:'gradeA', label:'是否甲级病历', options:['是','否'], good:'是'}
+];
+const QUALITY_SHORT = {ctMri:'CT/MRI',pathology:'病理',culture:'细菌培养',antibiotic:'抗菌药物',chemo:'化疗',radiotherapy:'放疗',surgery:'手术记录',implant:'植入物',bloodUse:'临床用血',rounds:'查房记录',rescue:'抢救记录',copy:'复制病历',consent:'知情同意',gradeA:'甲级病历'};
+function qOf(r){ return (r && r.quality) || {}; }
+function qGood(f, v){ return v === f.good; }
+function qualitySummary(r){
+  const q = qOf(r);
+  const good = QUALITY_FIELDS.filter(f=>q[f.key] && qGood(f,q[f.key])).length;
+  const answered = QUALITY_FIELDS.filter(f=>q[f.key]).length;
+  const bad = QUALITY_FIELDS.filter(f=>q[f.key] && !qGood(f,q[f.key]));
+  return {good, answered, bad};
+}
+function buildQuality(idx){
+  const q = {};
+  QUALITY_FIELDS.forEach((f,i)=>{
+    if((idx+i)%19===0) return;
+    const bad = f.options.filter(o=>o!==f.good)[0];
+    q[f.key] = ((idx*3+i*5)%13===0) ? bad : f.good;
+  });
+  return q;
+}
+const PALETTE = ['#2563eb','#0d9488','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#84cc16','#f97316','#ec4899','#64748b','#3b82f6','#14b8a6'];
+
+let records = [];
+let editingId = null;
+let toastTimer = null;
+
+const TOKEN_KEY = 'medicalQC.token';
+let currentUser = null;
+function token(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+function canEdit(){ return !!currentUser && ['admin','qc'].includes(currentUser.role); }
+function canAdmin(){ return !!currentUser && currentUser.role === 'admin'; }
+async function api(path, options = {}){
+  const { method = 'GET', body } = options;
+  let res;
+  try{
+    res = await fetch('/api' + path, {
+      method,
+      headers: Object.assign({ 'Content-Type':'application/json' }, token() ? { 'Authorization':'Bearer ' + token() } : {}),
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  }catch(e){ throw new Error('无法连接服务器，请检查网络或 Nginx 代理配置'); }
+  if(res.status === 401 && token() && path !== '/auth/login'){ showLogin(); localStorage.removeItem(TOKEN_KEY); throw new Error('登录已过期，请重新登录'); }
+  const data = await res.json().catch(()=>null);
+  if(!res.ok) throw new Error((data && data.error) || ('请求失败（' + res.status + '）'));
+  return data;
+}
+async function load(){
+  const list = await api('/records');
+  records = Array.isArray(list) ? list : [];
+}
+function save(){ return Promise.resolve(); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function statusTag(v){
+  if(!v) return '<span class="st st-empty">未填写</span>';
+  const cls = (v==='已反馈'||v==='已整改') ? 'st-ok' : (v==='整改中' ? 'st-warn' : 'st-no');
+  return `<span class="st ${cls}">${esc(v)}</span>`;
+}
+function updatePersonLists(){
+  const docs = records.map(r=>r.doctor).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  const qcs = records.map(r=>r.qcPerson).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  document.getElementById('doctorList').innerHTML = docs.map(d=>`<option value="${esc(d)}"></option>`).join('');
+  document.getElementById('qcList').innerHTML = qcs.map(d=>`<option value="${esc(d)}"></option>`).join('');
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+function showLogin(){
+  const mask = document.getElementById('loginMask');
+  if(mask) mask.classList.remove('hidden');
+}
+function hideLogin(){
+  const mask = document.getElementById('loginMask');
+  if(mask) mask.classList.add('hidden');
+}
+function applyRole(){
+  const box = document.getElementById('userBox');
+  const name = document.getElementById('userName');
+  const submit = document.getElementById('submitBtn');
+  const panel = document.getElementById('userPanel');
+  const roleNames = {admin:'管理员', qc:'质控员', doctor:'医生（只读）'};
+  if(box) box.style.display = currentUser ? 'block' : 'none';
+  if(name) name.innerHTML = esc(currentUser ? (currentUser.displayName || currentUser.username) : '') + (currentUser ? `<span class="role-tag">${esc(roleNames[currentUser.role]||currentUser.role)}</span>` : '');
+  if(submit){
+    submit.disabled = !canEdit();
+    submit.textContent = canEdit() ? '保存记录' : '只读模式';
+  }
+  if(panel) panel.style.display = canAdmin() ? 'block' : 'none';
+  const clear = document.getElementById('clearBtn');
+  if(clear) clear.style.display = canAdmin() ? '' : 'none';
+  document.querySelectorAll('.btn-danger').forEach(el=>{ if(el.id!=='clearBtn') el.style.display = canEdit() ? '' : 'none'; });
+  ['sampleBtn','migrateBtn'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = canEdit() ? '' : 'none'; });
+}
+async function doLogin(){
+  const err = document.getElementById('loginErr');
+  err.textContent = '';
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if(!username || !password){ err.textContent = '请输入账号和密码'; return; }
+  try{
+    const data = await api('/auth/login', { method:'POST', body:{ username, password } });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    currentUser = data.user;
+    hideLogin(); applyRole();
+    await load(); updatePersonLists(); renderTable(); renderStats(); applyRole();
+    if(canAdmin()) loadUsers();
+    toast('登录成功，欢迎 ' + (currentUser.displayName || currentUser.username));
+  }catch(e){ err.textContent = e.message; }
+}
+function logout(){
+  localStorage.removeItem(TOKEN_KEY);
+  currentUser = null; records = [];
+  applyRole(); renderTable(); renderStats(); showLogin();
+}
+
+/* ---------- 时间段筛选 ---------- */
+const filter = { start:'', end:'' };
+const attrFilter = { doctor:'', qcPerson:'', feedback:'', rectify:'' };
+function matchAttr(r, key){
+  const v = attrFilter[key];
+  if(!v) return true;
+  if(v==='__empty__') return !r[key];
+  return r[key]===v;
+}
+function statsRecords(){
+  return filteredRecords().filter(r=>Object.keys(attrFilter).every(k=>matchAttr(r,k)));
+}
+function monthOf(r){ return r.dischargeDate ? String(r.dischargeDate).slice(0,7) : '未填写日期'; }
+function filteredRecords(){
+  if(!filter.start && !filter.end) return records.slice();
+  return records.filter(r=>{
+    const m = r.dischargeDate ? String(r.dischargeDate).slice(0,7) : '';
+    if(!m) return false;
+    if(filter.start && m < filter.start) return false;
+    if(filter.end && m > filter.end) return false;
+    return true;
+  });
+}
+function latestDataMonth(){
+  const ms = records.map(r=>r.dischargeDate?String(r.dischargeDate).slice(0,7):'').filter(Boolean).sort();
+  return ms.length ? ms[ms.length-1] : new Date().toISOString().slice(0,7);
+}
+function shiftMonth(m, delta){
+  const p = m.split('-').map(Number);
+  const d = new Date(p[0], p[1]-1+delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function applyQuickRange(kind){
+  const anchor = latestDataMonth();
+  if(kind==='all'){ filter.start=''; filter.end=''; }
+  else if(kind==='thisMonth'){ filter.start=anchor; filter.end=anchor; }
+  else if(kind==='last3'){ filter.start=shiftMonth(anchor,-2); filter.end=anchor; }
+  else if(kind==='last6'){ filter.start=shiftMonth(anchor,-5); filter.end=anchor; }
+  else if(kind==='thisYear'){ filter.start=anchor.slice(0,4)+'-01'; filter.end=anchor; }
+  document.getElementById('filterStart').value = filter.start;
+  document.getElementById('filterEnd').value = filter.end;
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.toggle('active', b.dataset.range===kind));
+  refreshViews();
+}
+function updateFilterStatus(){
+  const el = document.getElementById('filterStatus');
+  if(!el) return;
+  const n = filteredRecords().length;
+  el.textContent = (filter.start||filter.end) ? `已筛选 ${n} / ${records.length} 条（${filter.start||'最早'} ~ ${filter.end||'最新'}）` : `当前显示全部 ${records.length} 条`;
+}
+function refreshViews(){ renderTable(); renderStats(); }
+function toggleMonthDetail(m){
+  const el = document.getElementById('md-'+m);
+  if(el) el.style.display = (el.style.display==='none') ? '' : 'none';
+}
+function toggleGroupDetail(id){
+  const el = document.getElementById(id);
+  if(el) el.style.display = (el.style.display==='none') ? '' : 'none';
+}
+function groupTableHTML(groups, label, data, key, prefix){
+  const names = Object.keys(groups).sort((a,b)=>groups[b].defects-groups[a].defects || groups[b].count-groups[a].count);
+  if(!names.length) return '<div class="empty-chart">暂无数据</div>';
+  let html = '<div style="overflow-x:auto"><table><thead><tr><th>'+esc(label)+'</th><th>病历数</th><th>缺陷病历</th><th>缺陷条数</th><th>例均缺陷</th><th>已反馈</th><th>反馈率</th><th>已整改</th><th>整改率</th></tr></thead><tbody>';
+  names.forEach((name,i)=>{
+    const g = groups[name];
+    const rows = data.filter(r=>(r[key]||'未填写')===name).map(r=>{
+      const tags = (r.defects&&r.defects.length) ? r.defects.map(d=>`<span class="mini-tag">${esc(d)}</span>`).join('') : '<span class="mini-tag" style="background:#f1f5f9;color:#64748b">无缺陷</span>';
+      return `<tr><td>${esc(r.admissionNo)}</td><td>${esc(r.patientName)}</td><td>${esc(r.department)}</td><td>${esc(monthOf(r))}</td><td>${tags}</td><td>${statusTag(r.feedback)}</td><td>${statusTag(r.rectify)}</td></tr>`;
+    }).join('');
+    const did = prefix+'-'+i;
+    html += `<tr class="month-row" onclick="toggleGroupDetail('${did}')"><td><strong>${esc(name)}</strong> <span style="color:#94a3b8;font-size:11px">▸ 展开</span></td><td>${g.count}</td><td>${g.defective}</td><td>${g.defects}</td><td>${(g.defects/g.count).toFixed(2)}</td><td>${g.fb}</td><td>${g.defective?(g.fb/g.defective*100).toFixed(1):'0.0'}%</td><td>${g.rc}</td><td>${g.defective?(g.rc/g.defective*100).toFixed(1):'0.0'}%</td></tr>`;
+    html += `<tr class="detail-row" id="${did}" style="display:none"><td colspan="9"><div style="overflow-x:auto"><table class="detail-table"><thead><tr><th>住院号</th><th>患者姓名</th><th>出院科室</th><th>出院月份</th><th>病历缺陷</th><th>是否反馈科室</th><th>是否整改</th></tr></thead><tbody>${rows}</tbody></table></div></td></tr>`;
+  });
+  return html+'</tbody></table></div>';
+}
+/* 专项质控核查：按出院科室 / 主管医生分组统计 */
+function qualityGroupStats(data, key){
+  const map = {};
+  data.forEach(r=>{
+    const name = String(r[key]||'未填写');
+    if(!map[name]) map[name] = {name, count:0, answered:0, good:0, items:{}, rows:[]};
+    const g = map[name];
+    g.count++; g.rows.push(r);
+    QUALITY_FIELDS.forEach(f=>{
+      const v = qOf(r)[f.key];
+      if(!v) return;
+      if(!g.items[f.key]) g.items[f.key] = {answered:0, good:0};
+      g.items[f.key].answered++; g.answered++;
+      if(qGood(f,v)){ g.items[f.key].good++; g.good++; }
+    });
+  });
+  return Object.values(map);
+}
+function qualityGroupTableHTML(list, label, prefix){
+  if(!list.length) return '<div class="empty-chart">暂无数据</div>';
+  list.sort((a,b)=>(b.good/Math.max(1,b.answered)-a.good/Math.max(1,a.answered)) || b.count-a.count);
+  let html = '<div style="overflow-x:auto"><table><thead><tr><th>'+esc(label)+'</th><th>病历数</th><th>已填项</th><th>合规项</th><th>合格率</th><th>甲级病历率</th>'
+    + QUALITY_FIELDS.map(f=>`<th title="${esc(f.label)}">${esc(QUALITY_SHORT[f.key]||f.label)}</th>`).join('') + '</tr></thead><tbody>';
+  list.forEach((g,i)=>{
+    const rate = g.answered ? (g.good/g.answered*100).toFixed(1) : '0.0';
+    const ga = g.items.gradeA || {answered:0, good:0};
+    const gaRate = ga.answered ? (ga.good/ga.answered*100).toFixed(1) : '0.0';
+    const cells = QUALITY_FIELDS.map(f=>{
+      const it = g.items[f.key];
+      if(!it) return '<td style="color:#94a3b8">—</td>';
+      const r = it.good/it.answered*100;
+      const color = r===100 ? '#16a34a' : (r>=80 ? '#f59e0b' : '#dc2626');
+      return `<td title="${esc(f.label)}：${it.good}/${it.answered}，合格率 ${r.toFixed(1)}%"><strong style="color:${color}">${it.good}/${it.answered}</strong></td>`;
+    }).join('');
+    const did = prefix+'-'+i;
+    html += `<tr class="month-row" onclick="toggleGroupDetail('${did}')"><td><strong>${esc(g.name)}</strong> <span style="color:#94a3b8;font-size:11px">▸ 展开</span></td><td>${g.count}</td><td>${g.answered}</td><td>${g.good}</td><td><strong style="color:${Number(rate)<100?'#dc2626':'#16a34a'}">${rate}%</strong></td><td>${ga.answered?`<strong style="color:${Number(gaRate)<100?'#dc2626':'#16a34a'}">${gaRate}%</strong>`:'—'}</td>${cells}</tr>`;
+    const detail = g.rows.map(r=>{
+      const s = qualitySummary(r);
+      const bad = s.bad.map(f=>esc(f.label)).join('、') || '—';
+      return `<tr><td>${esc(r.admissionNo)}</td><td>${esc(r.patientName)}</td><td>${esc(r.department)}</td><td>${esc(r.doctor||'—')}</td><td>${s.good}/${s.answered}</td><td style="color:#dc2626">${bad}</td><td>${qOf(r).gradeA?esc(qOf(r).gradeA):'—'}</td></tr>`;
+    }).join('');
+    html += `<tr class="detail-row" id="${did}" style="display:none"><td colspan="${6+QUALITY_FIELDS.length}"><div style="overflow-x:auto"><table class="detail-table"><thead><tr><th>住院号</th><th>患者姓名</th><th>出院科室</th><th>主管医生</th><th>合规/已填</th><th>不合规质控项</th><th>甲级病历</th></tr></thead><tbody>${detail}</tbody></table></div></td></tr>`;
+  });
+  return html+'</tbody></table></div>';
+}
+function renderAttrFilters(){
+  const uniq = arr => arr.filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  const fill = (id, key, values, withEmpty)=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    let html = '<option value="">全部</option>';
+    if(withEmpty) html += '<option value="__empty__">未填写</option>';
+    values.forEach(v=>{ html += `<option value="${esc(v)}">${esc(v)}</option>`; });
+    const allowed = ['','__empty__'].concat(values);
+    if(allowed.indexOf(attrFilter[key])<0) attrFilter[key] = '';
+    el.innerHTML = html;
+    el.value = attrFilter[key];
+  };
+  fill('fDoctor','doctor',uniq(records.map(r=>r.doctor)));
+  fill('fQc','qcPerson',uniq(records.map(r=>r.qcPerson)));
+  fill('fFeedback','feedback',['已反馈','未反馈'],true);
+  fill('fRectify','rectify',['已整改','整改中','未整改'],true);
+  const active = Object.values(attrFilter).filter(Boolean).length;
+  const st = document.getElementById('attrFilterStatus');
+  if(st) st.textContent = active ? `已启用 ${active} 项筛选 · 命中 ${statsRecords().length} 条` : '未设置质控筛选';
+}
+function selectStatsMonth(m){
+  if(m==='all'){ filter.start=''; filter.end=''; }
+  else { filter.start=m; filter.end=m; }
+  document.getElementById('filterStart').value = filter.start;
+  document.getElementById('filterEnd').value = filter.end;
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));
+  refreshViews();
+}
+function renderMonthChips(){
+  const box = document.getElementById('monthChips');
+  if(!box) return;
+  const months = records.map(r=>r.dischargeDate?String(r.dischargeDate).slice(0,7):'').filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  const allActive = !filter.start && !filter.end;
+  let html = `<button class="mchip${allActive?' active':''}" onclick="selectStatsMonth('all')">全部月份</button>`;
+  months.forEach(m=>{
+    const active = (filter.start===m && filter.end===m);
+    html += `<button class="mchip${active?' active':''}" onclick="selectStatsMonth('${m}')">${esc(m)}</button>`;
+  });
+  if((filter.start||filter.end) && !(filter.start && filter.start===filter.end)){
+    html += `<span class="mchip custom">${esc(filter.start||'最早')} ~ ${esc(filter.end||'最新')}</span>`;
+  }
+  box.innerHTML = html;
+  const sel = document.getElementById('statsMonthSelect');
+  if(sel){
+    let opts = '<option value="all">全部月份</option>';
+    months.forEach(m=>{ opts += `<option value="${esc(m)}">${esc(m)}</option>`; });
+    let val = 'all';
+    if(filter.start && filter.start===filter.end) val = filter.start;
+    else if(filter.start||filter.end){
+      opts += `<option value="custom">${esc(filter.start||'最早')} ~ ${esc(filter.end||'最新')}</option>`;
+      val = 'custom';
+    }
+    sel.innerHTML = opts;
+    sel.value = val;
+  }
+  const st = document.getElementById('statsFilterStatus');
+  if(st) st.textContent = `当前统计 ${statsRecords().length} / ${records.length} 条病历`;
+}
+function showTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('.tab-content').forEach(s=>s.classList.toggle('active', s.id===name));
+  document.getElementById('filterBar').style.display = (name==='list'||name==='stats') ? 'flex' : 'none';
+  if(name==='stats') renderStats();
+  if(name==='list') renderTable();
+  updateFilterStatus();
+}
+
+/* ---------- 表单与数据操作 ---------- */
+function initForm(){
+  document.getElementById('deptList').innerHTML = DEPARTMENTS.map(d=>`<option value="${esc(d)}"></option>`).join('');
+  document.getElementById('defectBox').innerHTML = DEFECT_TYPES.map(t=>`<label class="chk"><input type="checkbox" name="defect" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('');
+  document.getElementById('qualityBox').innerHTML = QUALITY_FIELDS.map(f=>`<div><label class="field" style="font-size:12px;line-height:1.3">${esc(f.label)}</label><select class="qselect" data-qkey="${f.key}"><option value="">未填写</option>${f.options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>`).join('');
+  document.getElementById('fillQualityBtn').addEventListener('click', ()=>{
+    document.querySelectorAll('.qselect').forEach(el=>{
+      const f = QUALITY_FIELDS.find(x=>x.key===el.dataset.qkey);
+      if(f) el.value = f.good;
+    });
+    toast('已全部设为合规');
+  });
+  document.getElementById('entryForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    if(!canEdit()){ toast('当前账号为只读权限'); return; }
+    const admissionNo = document.getElementById('admissionNo').value.trim();
+    const patientName = document.getElementById('patientName').value.trim();
+    const department = document.getElementById('department').value.trim();
+    const dischargeDate = document.getElementById('dischargeDate').value;
+    const doctor = document.getElementById('doctor').value.trim();
+    const qcPerson = document.getElementById('qcPerson').value.trim();
+    const feedback = document.getElementById('feedback').value;
+    const rectify = document.getElementById('rectify').value;
+    const note = document.getElementById('note').value.trim();
+    const defects = Array.from(document.querySelectorAll('input[name="defect"]:checked')).map(el=>el.value);
+    const quality = {};
+    document.querySelectorAll('.qselect').forEach(el=>{ if(el.value) quality[el.dataset.qkey]=el.value; });
+    if(!admissionNo){ toast('请填写住院号'); document.getElementById('admissionNo').focus(); return; }
+    if(!patientName){ toast('请填写患者姓名'); document.getElementById('patientName').focus(); return; }
+    if(!department){ toast('请填写出院科室'); document.getElementById('department').focus(); return; }
+    const old = editingId ? records.find(r=>r.id===editingId) : null;
+    const rec = { id: editingId||uid(), admissionNo, patientName, department, dischargeDate, doctor, qcPerson, feedback, rectify, defects, quality, note, createdAt:(old&&old.createdAt)||new Date().toISOString() };
+    try{
+      const saved = await api(editingId ? '/records/' + encodeURIComponent(editingId) : '/records', { method: editingId ? 'PUT' : 'POST', body:rec });
+      if(editingId){
+        const idx = records.findIndex(r=>r.id===editingId);
+        if(idx>=0) records[idx]=saved;
+        toast('记录已更新');
+      }else{
+        records.unshift(saved);
+        toast('记录已保存到服务器');
+      }
+      updatePersonLists(); resetForm(); renderTable(); renderStats();
+      if(canAdmin()) loadUsers();
+    }catch(err){ toast('保存失败：' + err.message); }
+  });
+  document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+}
+function resetForm(){
+  document.getElementById('entryForm').reset();
+  editingId = null;
+  document.getElementById('submitBtn').textContent = '保存记录';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  applyRole();
+}
+function editRecord(id){
+  if(!canEdit()){ toast('当前账号为只读权限'); return; }
+  const r = records.find(x=>x.id===id);
+  if(!r) return;
+  editingId = id;
+  document.getElementById('admissionNo').value = r.admissionNo||'';
+  document.getElementById('patientName').value = r.patientName||'';
+  document.getElementById('department').value = r.department||'';
+  document.getElementById('dischargeDate').value = r.dischargeDate||'';
+  document.getElementById('doctor').value = r.doctor||'';
+  document.getElementById('qcPerson').value = r.qcPerson||'';
+  document.getElementById('feedback').value = r.feedback||'';
+  document.getElementById('rectify').value = r.rectify||'';
+  document.getElementById('note').value = r.note||'';
+  document.querySelectorAll('input[name="defect"]').forEach(el=>{ el.checked = (r.defects||[]).includes(el.value); });
+  const q = qOf(r);
+  document.querySelectorAll('.qselect').forEach(el=>{ el.value = q[el.dataset.qkey]||''; });
+  document.getElementById('submitBtn').textContent = '更新记录';
+  document.getElementById('cancelEditBtn').style.display = 'inline-block';
+  showTab('entry');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteRecord(id){
+  if(!canEdit()){ toast('当前账号为只读权限'); return; }
+  if(!confirm('确定删除这条病历记录吗？删除后不可恢复。')) return;
+  try{
+    await api('/records/' + encodeURIComponent(id), { method:'DELETE' });
+    records = records.filter(r=>r.id!==id);
+    renderTable(); renderStats(); updatePersonLists(); toast('记录已删除');
+  }catch(err){ toast('删除失败：' + err.message); }
+}
+
+/* ---------- 列表 ---------- */
+function renderTable(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const scoped = filteredRecords();
+  const filtered = scoped.filter(r=>[r.admissionNo,r.patientName,r.department,r.doctor,r.qcPerson,r.feedback,r.rectify,monthOf(r),(r.defects||[]).join(' '),r.note,JSON.stringify(qOf(r))].join(' ').toLowerCase().includes(q));
+  const noDate = records.filter(r=>!r.dischargeDate).length;
+  document.getElementById('listCount').textContent = `当前筛选 ${filtered.length} 条 / 全部 ${records.length} 条${(filter.start||filter.end)&&noDate?`（${noDate} 条未填出院日期已排除）`:''}`;
+  const body = document.getElementById('tableBody');
+  if(!filtered.length){ body.innerHTML = `<tr><td colspan="13" class="empty">当前筛选条件下暂无记录</td></tr>`; return; }
+  body.innerHTML = filtered.map(r=>{
+    const tags = (r.defects&&r.defects.length)
+      ? r.defects.map(d=>`<span class="tag">${esc(d)}</span>`).join('')
+      : `<span class="tag none">无缺陷</span>`;
+    const time = r.createdAt ? new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}) : '';
+    const qs = qualitySummary(r);
+    const qcell = qs.answered
+      ? `<strong style="color:${qs.bad.length?'#dc2626':'#16a34a'}">${qs.good}/${qs.answered}</strong>${qs.bad.length?`<div style="color:#dc2626;font-size:11px" title="${esc(qs.bad.map(f=>f.label).join('；'))}">${qs.bad.map(f=>esc(f.label.replace(/是否|检查记录|相关记录/g,'').slice(0,5))).join('、')}</div>`:''}`
+      : '<span style="color:#94a3b8">未填写</span>';
+    return `<tr>
+      <td>${esc(r.admissionNo)}</td><td>${esc(r.patientName)}</td><td>${esc(r.department)}</td>
+      <td>${esc(r.doctor||'—')}</td><td>${esc(r.qcPerson||'—')}</td>
+      <td>${tags}${r.note?`<div style="color:#64748b;font-size:12px;margin-top:4px">${esc(r.note)}</div>`:''}</td>
+      <td>${qcell}</td>
+      <td>${esc(r.dischargeDate||'—')}</td><td><strong style="color:var(--teal)">${esc(monthOf(r))}</strong></td>
+      <td>${statusTag(r.feedback)}</td><td>${statusTag(r.rectify)}</td>
+      <td style="color:#64748b">${esc(time)}</td>
+      <td class="row-actions">${canEdit()?`<button class="btn-ghost btn-sm" onclick="editRecord('${esc(r.id)}')">编辑</button> <button class="btn-danger btn-sm" onclick="deleteRecord('${esc(r.id)}')">删除</button>`:'<span style="color:#94a3b8;font-size:12px">只读</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- 图表 ---------- */
+function barChart(data, color){
+  if(!data.length) return '<div class="empty-chart">暂无数据</div>';
+  const max = Math.max(...data.map(d=>d.value),1);
+  const rowH = 32, labelW = 118, padR = 46, w = 520;
+  const h = data.length*rowH + 8;
+  let out = '';
+  data.forEach((d,i)=>{
+    const y = i*rowH + 4;
+    const bw = Math.max(2,(d.value/max)*(w-labelW-padR));
+    out += `<text x="${labelW-8}" y="${y+16}" text-anchor="end" class="axis-label">${esc(d.label)}</text>`;
+    out += `<rect x="${labelW}" y="${y+4}" width="${bw}" height="18" rx="4" fill="${color}" opacity="0.85"/>`;
+    out += `<text x="${labelW+bw+8}" y="${y+18}" class="bar-value">${d.value}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMinYMin meet">${out}</svg>`;
+}
+function donutChart(data){
+  if(!data.length) return '<div class="empty-chart">暂无数据</div>';
+  const total = data.reduce((s,d)=>s+d.value,0);
+  const r = 52, cx = 72, cy = 72, c = 2*Math.PI*r;
+  let offset = 0, segs = '';
+  data.forEach((d,i)=>{
+    const len = (d.value/total)*c;
+    segs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PALETTE[i%PALETTE.length]}" stroke-width="22" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += len;
+  });
+  const legend = data.map((d,i)=>`<div><span><span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span>${esc(d.label)}</span><strong>${d.value} (${(d.value/total*100).toFixed(1)}%)</strong></div>`).join('');
+  return `<div class="donut-wrap"><svg viewBox="0 0 144 144" style="width:144px;flex:none">${segs}<text x="72" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b">${total}</text><text x="72" y="86" text-anchor="middle" font-size="11" fill="#64748b">缺陷总数</text></svg><div class="legend">${legend}</div></div>`;
+}
+function qualityChart(items){
+  if(!items.length) return '<div class="empty-chart">暂无数据</div>';
+  const rowH=30, labelW=236, padR=58, w=600, h=items.length*rowH+8;
+  let out='';
+  items.forEach((d,i)=>{
+    const y=i*rowH+4;
+    const bw=Math.max(1,(d.rate/100)*(w-labelW-padR));
+    const color = d.rate<80 ? '#ef4444' : (d.rate<100 ? '#f59e0b' : '#16a34a');
+    out += `<text x="${labelW-8}" y="${y+16}" text-anchor="end" class="axis-label">${esc(d.label)}</text>`;
+    out += `<rect x="${labelW}" y="${y+4}" width="${bw}" height="18" rx="4" fill="${color}" opacity="0.85"/>`;
+    out += `<text x="${labelW+bw+8}" y="${y+18}" class="bar-value">${d.rate}%</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" preserveAspectRatio="xMinYMin meet">${out}</svg>`;
+}
+function renderStats(){
+  const data = statsRecords();
+  const total = data.length;
+  const defectTotal = data.reduce((s,r)=>s+((r.defects||[]).length),0);
+  const deptSet = new Set(data.map(r=>r.department).filter(Boolean));
+  const noDefect = data.filter(r=>!(r.defects&&r.defects.length)).length;
+  const defective = total - noDefect;
+  const avg = total ? (defectTotal/total).toFixed(2) : '0.00';
+  const fbRate = defective ? (data.filter(r=>r.feedback==='已反馈').length/defective*100).toFixed(1) : '0.0';
+  const rcRate = defective ? (data.filter(r=>r.rectify==='已整改').length/defective*100).toFixed(1) : '0.0';
+  const defectCounts = {};
+  const deptCounts = {};
+  const deptDefects = {};
+  const monthCounts = {};
+  const monthStats = {};
+  const fbCounts = {}, rcCounts = {}, docDefects = {}, qcCounts = {};
+  const doctorGroups = {}, qcGroups = {};
+  data.forEach(r=>{
+    (r.defects||[]).forEach(d=>{ defectCounts[d]=(defectCounts[d]||0)+1; });
+    if(r.feedback) fbCounts[r.feedback]=(fbCounts[r.feedback]||0)+1;
+    if(r.rectify) rcCounts[r.rectify]=(rcCounts[r.rectify]||0)+1;
+    if(r.doctor) docDefects[r.doctor]=(docDefects[r.doctor]||0)+(r.defects||[]).length;
+    if(r.qcPerson) qcCounts[r.qcPerson]=(qcCounts[r.qcPerson]||0)+1;
+    const dn = r.doctor||'未填写';
+    if(!doctorGroups[dn]) doctorGroups[dn]={count:0,defective:0,defects:0,fb:0,rc:0};
+    doctorGroups[dn].count++;
+    if((r.defects||[]).length) doctorGroups[dn].defective++;
+    doctorGroups[dn].defects += (r.defects||[]).length;
+    if(r.feedback==='已反馈') doctorGroups[dn].fb++;
+    if(r.rectify==='已整改') doctorGroups[dn].rc++;
+    const qn = r.qcPerson||'未填写';
+    if(!qcGroups[qn]) qcGroups[qn]={count:0,defective:0,defects:0,fb:0,rc:0};
+    qcGroups[qn].count++;
+    if((r.defects||[]).length) qcGroups[qn].defective++;
+    qcGroups[qn].defects += (r.defects||[]).length;
+    if(r.feedback==='已反馈') qcGroups[qn].fb++;
+    if(r.rectify==='已整改') qcGroups[qn].rc++;
+    const dep = r.department||'未填写';
+    deptCounts[dep]=(deptCounts[dep]||0)+1;
+    deptDefects[dep]=(deptDefects[dep]||0)+(r.defects||[]).length;
+    const m = monthOf(r);
+    if(!monthStats[m]) monthStats[m] = {count:0,defects:0,noDefect:0};
+    monthStats[m].count++;
+    monthStats[m].defects += (r.defects||[]).length;
+    if(!(r.defects&&r.defects.length)) monthStats[m].noDefect++;
+    if(r.dischargeDate){ const mm=String(r.dischargeDate).slice(0,7); monthCounts[mm]=(monthCounts[mm]||0)+1; }
+  });
+  const qualityStats = QUALITY_FIELDS.map(f=>{
+    let good=0, answered=0;
+    data.forEach(r=>{
+      const v = qOf(r)[f.key];
+      if(v){ answered++; if(qGood(f,v)) good++; }
+    });
+    return {field:f, good, answered, bad:answered-good, rate:answered?(good/answered*100).toFixed(1):'0.0'};
+  });
+  const qAnswered = qualityStats.reduce((s,x)=>s+x.answered,0);
+  const qGoodCount = qualityStats.reduce((s,x)=>s+x.good,0);
+  const qRate = qAnswered ? (qGoodCount/qAnswered*100).toFixed(1) : '0.0';
+  const gradeA = qualityStats.find(x=>x.field.key==='gradeA');
+  const gradeARate = (gradeA && gradeA.answered) ? (gradeA.good/gradeA.answered*100).toFixed(1) : '0.0';
+  const topDept = Object.entries(deptDefects).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="num">${total}</div><div class="lbl">病历记录总数</div></div>
+    <div class="metric"><div class="num" style="color:#0d9488">${defectTotal}</div><div class="lbl">缺陷总条数</div></div>
+    <div class="metric"><div class="num" style="color:#16a34a">${fbRate}%</div><div class="lbl">缺陷病历反馈率</div></div>
+    <div class="metric"><div class="num" style="color:#16a34a">${rcRate}%</div><div class="lbl">缺陷病历整改率</div></div>
+    <div class="metric"><div class="num" style="color:#f59e0b">${avg}</div><div class="lbl">例均缺陷数</div></div>
+    <div class="metric"><div class="num" style="color:#16a34a">${qRate}%</div><div class="lbl">质控项合格率</div></div>
+    <div class="metric"><div class="num" style="color:#0d9488">${gradeARate}%</div><div class="lbl">甲级病历率</div></div>
+    <div class="metric"><div class="num" style="color:#8b5cf6">${deptSet.size}</div><div class="lbl">涉及科室数</div></div>
+    <div class="metric"><div class="num" style="color:#64748b">${noDefect}</div><div class="lbl">无缺陷病历</div></div>
+    <div class="metric"><div class="num" style="font-size:17px;padding-top:7px;color:#ef4444">${topDept?esc(topDept[0]):'—'}</div><div class="lbl">缺陷最多科室${topDept?`（${topDept[1]}条）`:''}</div></div>`;
+  const defectData = Object.entries(defectCounts).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+  const deptData = Object.entries(deptCounts).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+  const deptDefectData = Object.entries(deptDefects).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+  const monthData = Object.entries(monthCounts).sort((a,b)=>a[0].localeCompare(b[0])).map(([label,value])=>({label,value}));
+  document.getElementById('chartDefect').innerHTML = barChart(defectData,'#2563eb');
+  document.getElementById('chartDept').innerHTML = barChart(deptData,'#0d9488');
+  document.getElementById('chartDeptDefect').innerHTML = barChart(deptDefectData,'#f59e0b');
+  document.getElementById('chartDonut').innerHTML = donutChart(defectData);
+  const toData = obj => Object.entries(obj).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+  document.getElementById('chartFeedback').innerHTML = barChart(toData(fbCounts),'#0d9488');
+  document.getElementById('chartRectify').innerHTML = barChart(toData(rcCounts),'#16a34a');
+  document.getElementById('chartDoctor').innerHTML = barChart(toData(docDefects),'#f59e0b');
+  document.getElementById('chartQc').innerHTML = barChart(toData(qcCounts),'#8b5cf6');
+  document.getElementById('chartQuality').innerHTML = qualityChart(qualityStats.filter(x=>x.answered).map(x=>({label:x.field.label,rate:Number(x.rate)})).sort((a,b)=>a.rate-b.rate));
+  document.getElementById('qualityTable').innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>质控项目</th><th>已填写</th><th>符合/合规</th><th>不符合/不合规</th><th>未填写</th><th>合格率</th></tr></thead><tbody>${qualityStats.map(x=>`<tr><td>${esc(x.field.label)}</td><td>${x.answered}</td><td>${x.good}</td><td>${x.bad?`<strong style="color:#dc2626">${x.bad}</strong>`:'0'}</td><td>${total-x.answered}</td><td><strong style="color:${Number(x.rate)<100?'#dc2626':'#16a34a'}">${x.rate}%</strong></td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('qualityDeptTable').innerHTML = qualityGroupTableHTML(qualityGroupStats(data,'department'),'出院科室','qd');
+  document.getElementById('qualityDoctorTable').innerHTML = qualityGroupTableHTML(qualityGroupStats(data,'doctor'),'主管医生','qdoc');
+  document.getElementById('doctorTable').innerHTML = groupTableHTML(doctorGroups,'主管医生',data,'doctor','dg');
+  document.getElementById('qcTable').innerHTML = groupTableHTML(qcGroups,'质控人',data,'qcPerson','qg');
+  document.getElementById('chartTrend').innerHTML = barChart(monthData,'#8b5cf6');
+  const deps = Object.keys(deptCounts).sort((a,b)=>deptDefects[b]-deptDefects[a]);
+  document.getElementById('deptTable').innerHTML = deps.length ? `<div style="overflow-x:auto"><table><thead><tr><th>出院科室</th><th>记录数</th><th>缺陷条数</th><th>例均缺陷</th></tr></thead><tbody>${deps.map(d=>`<tr><td>${esc(d)}</td><td>${deptCounts[d]}</td><td>${deptDefects[d]}</td><td>${(deptDefects[d]/deptCounts[d]).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-chart">暂无数据</div>';
+  const months = Object.keys(monthStats).sort((a,b)=>a.localeCompare(b));
+  if(!months.length){
+    document.getElementById('monthTable').innerHTML = '<div class="empty-chart">暂无数据</div>';
+  }else{
+    let html = `<div style="overflow-x:auto"><table><thead><tr><th>出院月份</th><th>病历数</th><th>缺陷条数</th><th>例均缺陷</th><th>无缺陷病历</th><th>占筛选记录</th></tr></thead><tbody>`;
+    months.forEach(m=>{
+      const s = monthStats[m];
+      const detail = data.filter(r=>monthOf(r)===m).map(r=>{
+        const tags = (r.defects&&r.defects.length) ? r.defects.map(d=>`<span class="mini-tag">${esc(d)}</span>`).join('') : '<span class="mini-tag" style="background:#f1f5f9;color:#64748b">无缺陷</span>';
+        return `<tr><td>${esc(r.admissionNo)}</td><td>${esc(r.patientName)}</td><td>${esc(r.department)}</td><td>${esc(r.doctor||'—')}</td><td>${statusTag(r.feedback)}</td><td>${statusTag(r.rectify)}</td><td>${tags}</td><td style="color:#64748b">${esc(r.note||'—')}</td></tr>`;
+      }).join('');
+      html += `<tr class="month-row" onclick="toggleMonthDetail('${m}')"><td><strong>${esc(m)}</strong> <span style="color:#94a3b8;font-size:11px">▸ 展开</span></td><td>${s.count}</td><td>${s.defects}</td><td>${(s.defects/s.count).toFixed(2)}</td><td>${s.noDefect}</td><td>${total?(s.count/total*100).toFixed(1):'0.0'}%</td></tr>`;
+      html += `<tr class="detail-row" id="md-${m}" style="display:none"><td colspan="9"><div style="overflow-x:auto"><table class="detail-table"><thead><tr><th>住院号</th><th>患者姓名</th><th>出院科室</th><th>主管医生</th><th>是否反馈科室</th><th>是否整改</th><th>病历缺陷</th><th>缺陷描述/备注</th></tr></thead><tbody>${detail}</tbody></table></div></td></tr>`;
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('monthTable').innerHTML = html;
+  }
+  updateFilterStatus();
+  renderMonthChips();
+  renderAttrFilters();
+  updatePersonLists();
+}
+
+/* ---------- 数据导入导出 ---------- */
+function download(content, filename, type){
+  const blob = (content instanceof Blob) ? content : new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function crc32(buf){
+  if(!crc32.table){
+    const t = new Uint32Array(256);
+    for(let i=0;i<256;i++){
+      let c=i;
+      for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
+      t[i]=c>>>0;
+    }
+    crc32.table=t;
+  }
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<buf.length;i++) crc = crc32.table[(crc ^ buf[i]) & 0xFF] ^ (crc>>>8);
+  return (crc ^ 0xFFFFFFFF)>>>0;
+}
+function colLetter(n){
+  let s='';
+  while(n>0){ n--; s=String.fromCharCode(65+(n%26))+s; n=Math.floor(n/26); }
+  return s;
+}
+function xmlEsc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+}
+function zipStore(files){
+  const enc = new TextEncoder();
+  const locals=[], centrals=[];
+  let offset=0;
+  files.forEach(f=>{
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const lo = new Uint8Array(30+name.length+data.length);
+    const lv = new DataView(lo.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true); lv.setUint16(10,0,true); lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
+    lv.setUint16(26,name.length,true); lv.setUint16(28,0,true);
+    lo.set(name,30); lo.set(data,30+name.length);
+    locals.push(lo);
+    const ce = new Uint8Array(46+name.length);
+    const cv = new DataView(ce.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
+    ce.set(name,46);
+    centrals.push(ce);
+    offset += lo.length;
+  });
+  const centralSize = centrals.reduce((s,c)=>s+c.length,0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
+  return new Blob([...locals,...centrals,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function exportXLSX(rows, filename, sheetName){
+  const enc = new TextEncoder();
+  const xml = s => enc.encode(s);
+  const cols = (rows[0]||[]).map((_,i)=>`<col min="${i+1}" max="${i+1}" width="${i===0?16:18}" customWidth="1"/>`).join('');
+  let sheetData='';
+  rows.forEach((row,ri)=>{
+    let cells='';
+    row.forEach((v,ci)=>{
+      cells += `<c r="${colLetter(ci+1)}${ri+1}"${ri===0?' s="1"':''} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    });
+    sheetData += `<row r="${ri+1}">${cells}</row>`;
+  });
+  const files = [
+    {name:'[Content_Types].xml', data:xml('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
+    {name:'_rels/.rels', data:xml('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:'xl/workbook.xml', data:xml(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`)},
+    {name:'xl/_rels/workbook.xml.rels', data:xml('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:'xl/styles.xml', data:xml('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>')},
+    {name:'xl/worksheets/sheet1.xml', data:xml(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${cols}</cols><sheetData>${sheetData}</sheetData></worksheet>`)}
+  ];
+  download(zipStore(files), filename);
+}
+function recordRows(list){
+  const head = ['住院号','患者姓名','出院科室','主管医生','质控人','是否反馈科室','是否整改','病历缺陷']
+    .concat(QUALITY_FIELDS.map(f=>f.label))
+    .concat(['缺陷描述/备注','出院日期','出院月份','录入时间']);
+  const rows = list.map(r=>{
+    const q = qOf(r);
+    return [r.admissionNo||'',r.patientName||'',r.department||'',r.doctor||'',r.qcPerson||'',r.feedback||'',r.rectify||'',(r.defects||[]).join('；')]
+      .concat(QUALITY_FIELDS.map(f=>q[f.key]||''))
+      .concat([r.note||'',r.dischargeDate||'',monthOf(r),r.createdAt?new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}):'']);
+  });
+  return [head].concat(rows);
+}
+function dateStr(){ const d=new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`; }
+function exportCSV(){
+  if(!records.length){ toast('暂无数据可导出'); return; }
+  const allRows = recordRows(records);
+  const csv = '\uFEFF' + allRows.map(row=>row.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download(csv, `病历信息_${dateStr()}.csv`, 'text/csv;charset=utf-8');
+  toast('CSV 已导出');
+}
+function exportJSON(){
+  if(!records.length){ toast('暂无数据可导出'); return; }
+  download(JSON.stringify(records,null,2), `病历数据备份_${dateStr()}.json`, 'application/json;charset=utf-8');
+  toast('JSON 备份已导出');
+}
+function importJSON(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!Array.isArray(data)) throw new Error('格式错误');
+      const clean = data.filter(d=>d&&typeof d==='object').map(d=>({
+        id: d.id||uid(), admissionNo:String(d.admissionNo||''), patientName:String(d.patientName||''),
+        department:String(d.department||''), dischargeDate:String(d.dischargeDate||''),
+        doctor:String(d.doctor||''), qcPerson:String(d.qcPerson||''),
+        feedback:String(d.feedback||''), rectify:String(d.rectify||''),
+        defects:Array.isArray(d.defects)?d.defects.map(String):[],
+        quality:(function(){
+          const src = (d.quality&&typeof d.quality==='object') ? d.quality : {};
+          const q = {};
+          QUALITY_FIELDS.forEach(f=>{ if(src[f.key]) q[f.key]=String(src[f.key]); });
+          return q;
+        })(), note:String(d.note||''),
+        createdAt:d.createdAt||new Date().toISOString()
+      }));
+      api('/records/import', { method:'POST', body:clean }).then(res=>{
+        return load().then(()=>{ renderTable(); renderStats(); updatePersonLists(); toast(`成功导入 ${res.imported} 条记录到服务器`); });
+      }).catch(err=>{ toast('导入失败：' + err.message); });
+    }catch(err){ toast('导入失败：文件不是有效的 JSON 备份'); }
+  };
+  reader.readAsText(file,'utf-8');
+}
+function loadSample(){
+  if(records.length && !confirm('载入示例数据会在现有数据基础上追加记录，是否继续？')) return;
+  const sample = [
+    ['2026031501','张某','内科','2026-03-18','王医生','质控员A','已反馈','已整改',['主诉缺陷','现病史缺陷'],'主诉未写明持续时间，现病史缺少伴随症状'],
+    ['2026031502','李某','外科','2026-03-19','李医生','质控员B','已反馈','整改中',['体格检查缺陷','签名/日期缺陷'],'查体未记录生命体征，病程记录缺医师签名'],
+    ['2026031503','王某','妇产科','2026-03-20','张医生','质控员A','已反馈','已整改',['诊断缺陷'],'入院诊断与出院诊断不一致，未说明依据'],
+    ['2026031504','赵某','儿科','2026-03-21','刘医生','质控员C','未反馈','未整改',[],''],
+    ['2026031505','陈某','骨科','2026-03-22','王医生','质控员B','已反馈','未整改',['病程记录缺陷','医嘱缺陷'],'术后病程记录未在规定时间内完成'],
+    ['2026031506','刘某','心血管内科','2026-04-02','李医生','质控员A','已反馈','已整改',['主诉缺陷'],'主诉与现病史不符'],
+    ['2026031507','周某','呼吸内科','2026-04-05','张医生','质控员C','已反馈','整改中',['出院记录缺陷','格式书写缺陷'],'出院医嘱过于简单，存在涂改'],
+    ['2026031508','吴某','急诊科','2026-04-08','刘医生','质控员B','未反馈','未整改',['知情同意书缺陷'],'知情同意书未签署日期'],
+    ['2026031509','郑某','神经内科','2026-04-11','王医生','质控员A','已反馈','已整改',['现病史缺陷','体格检查缺陷'],'现病史遗漏重要既往事件，神经系统查体不完整'],
+    ['2026031510','孙某','外科','2026-04-15','李医生','质控员C','已反馈','未整改',['手术记录缺陷'],'手术记录缺少手术者签名'],
+    ['2026031511','冯某','内科','2026-05-03','张医生','质控员B','未反馈','未整改',[],''],
+    ['2026031512','蒋某','肿瘤科','2026-05-09','刘医生','质控员A','已反馈','整改中',['诊疗计划缺陷','诊断缺陷'],'诊疗计划无针对性，诊断依据不足']
+  ];
+  const add = sample.map((s,i)=>({id:uid(),admissionNo:s[0],patientName:s[1],department:s[2],dischargeDate:s[3],doctor:s[4],qcPerson:s[5],feedback:s[6],rectify:s[7],defects:s[8],quality:buildQuality(i),note:s[9],createdAt:new Date(Date.now()-i*3600000).toISOString()}));
+  api('/records/import', { method:'POST', body:add }).then(res=>{
+    return load().then(()=>{ renderTable(); renderStats(); updatePersonLists(); toast(`已载入 ${res.imported} 条示例数据到服务器`); });
+  }).catch(err=>{ toast('载入失败：' + err.message); });
+}
+async function clearAll(){
+  if(!canAdmin()){ toast('仅管理员可清空全部数据'); return; }
+  if(!records.length){ toast('当前没有数据'); return; }
+  if(!confirm(`确定清空服务器上全部 ${records.length} 条记录吗？`)) return;
+  if(!confirm('此操作不可恢复！建议先导出 JSON 备份。确认继续清空？')) return;
+  try{
+    const res = await api('/records', { method:'DELETE' });
+    records = []; renderTable(); renderStats(); toast(`已清空 ${res.deleted} 条服务器记录`);
+  }catch(err){ toast('清空失败：' + err.message); }
+}
+async function migrateLocalData(){
+  if(!canEdit()){ toast('当前账号为只读权限'); return; }
+  let old = [];
+  try{ old = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){}
+  if(!Array.isArray(old) || !old.length){ toast('本机旧数据中没有可迁移的记录'); return; }
+  if(!confirm(`检测到本机旧数据 ${old.length} 条，是否上传到服务器？相同 ID 的记录会被覆盖。`)) return;
+  try{
+    const res = await api('/records/import', { method:'POST', body:old });
+    await load(); renderTable(); renderStats(); updatePersonLists();
+    toast(`已迁移 ${res.imported} 条旧数据到服务器`);
+  }catch(err){ toast('迁移失败：' + err.message); }
+}
+async function loadUsers(){
+  if(!canAdmin()) return;
+  try{
+    const users = await api('/users');
+    document.getElementById('userList').innerHTML = users.length ? users.map(u=>{
+      const isSelf = currentUser && Number(u.id)===Number(currentUser.id);
+      return `<div class="user-row">
+        <strong>${esc(u.username)}</strong><span>${esc(u.display_name||'—')}</span>
+        <span class="role-tag">${esc({admin:'管理员',qc:'质控员',doctor:'医生'}[u.role]||u.role)}</span>${isSelf?'<span class="hint" style="margin:0">（当前账号）</span>':''}
+        <span class="user-actions">
+          <button class="btn-ghost btn-sm" onclick="togglePwdBox(${Number(u.id)})">改密码</button>
+          <button class="btn-danger btn-sm" onclick="removeUser(${Number(u.id)},'${esc(u.username)}')" ${isSelf?'disabled title="不能删除当前登录账号"':''}>删除</button>
+        </span>
+        <div class="pwd-box" id="pwdBox-${Number(u.id)}" style="display:none">
+          <input type="text" id="pwdInput-${Number(u.id)}" placeholder="新密码（至少 6 位）" autocomplete="off">
+          <button class="btn-ghost btn-sm" onclick="genUserPassword(${Number(u.id)})">随机生成</button>
+          <button class="btn-ghost btn-sm" onclick="copyUserPassword(${Number(u.id)})">复制</button>
+          <button class="btn-primary btn-sm" onclick="changeUserPassword(${Number(u.id)},'${esc(u.username)}')">确认修改</button>
+          <button class="btn-ghost btn-sm" onclick="togglePwdBox(${Number(u.id)})">取消</button>
+          <div class="pwd-tip">密码以不可逆哈希存储，无法查看旧密码。生成后请复制并通过安全渠道告知用户，确认修改后立即生效。</div>
+        </div>
+      </div>`;
+    }).join('') : '<div class="hint">暂无账号</div>';
+  }catch(err){ toast('加载用户失败：' + err.message); }
+}
+async function addUser(){
+  if(!canAdmin()){ toast('仅管理员可创建账号'); return; }
+  const username = document.getElementById('newUsername').value.trim();
+  const password = document.getElementById('newPassword').value;
+  const displayName = document.getElementById('newDisplayName').value.trim();
+  const role = document.getElementById('newRole').value;
+  if(!username || password.length < 6){ toast('请填写账号，密码至少 6 位'); return; }
+  try{
+    await api('/users', { method:'POST', body:{ username, password, displayName, role } });
+    document.getElementById('newUsername').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('newDisplayName').value = '';
+    toast('用户已创建'); loadUsers();
+  }catch(err){ toast('创建失败：' + err.message); }
+}
+
+function genUserPassword(id){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+  const arr = new Uint32Array(12);
+  if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+  else for(let i=0;i<arr.length;i++) arr[i] = Math.floor(Math.random()*4294967296);
+  const pwd = Array.from(arr, v=>chars[v%chars.length]).join('');
+  const inp = document.getElementById('pwdInput-'+id);
+  if(inp){ inp.value = pwd; inp.focus(); inp.select(); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pwd).catch(()=>{});
+  toast('已生成 12 位随机密码，请复制后告知用户');
+}
+function copyUserPassword(id){
+  const inp = document.getElementById('pwdInput-'+id);
+  if(!inp || !inp.value){ toast('请先输入或生成密码'); return; }
+  const doCopy = () => { inp.select(); try{document.execCommand('copy');}catch(e){} };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(()=>toast('密码已复制')).catch(doCopy);
+  else { doCopy(); toast('密码已复制'); }
+}
+function togglePwdBox(id){
+  const box = document.getElementById('pwdBox-'+id);
+  if(!box) return;
+  const show = box.style.display !== 'flex';
+  document.querySelectorAll('.pwd-box').forEach(b=>{ b.style.display='none'; });
+  box.style.display = show ? 'flex' : 'none';
+  if(show){ const inp = document.getElementById('pwdInput-'+id); if(inp) inp.value='', inp.focus(); }
+}
+async function changeUserPassword(id, username){
+  if(!canAdmin()){ toast('仅管理员可修改密码'); return; }
+  const input = document.getElementById('pwdInput-'+id);
+  const password = input ? input.value : '';
+  if(password.length < 6){ toast('新密码至少 6 位'); return; }
+  if(!confirm(`确定将用户「${username}」的密码改为输入的新密码吗？`)) return;
+  try{
+    await api('/users/'+id+'/password', { method:'PATCH', body:{ password } });
+    toast('密码已修改，请通知该用户重新登录');
+    loadUsers();
+  }catch(err){ toast('修改失败：' + err.message); }
+}
+async function removeUser(id, username){
+  if(!canAdmin()){ toast('仅管理员可删除用户'); return; }
+  if(!confirm(`确定删除用户「${username}」吗？该操作不可恢复。`)) return;
+  try{
+    await api('/users/'+id, { method:'DELETE' });
+    toast('用户已删除'); loadUsers();
+  }catch(err){ toast('删除失败：' + err.message); }
+}
+
+/* ---------- 初始化 ---------- */
+initForm(); applyRole(); renderTable(); renderStats(); updateFilterStatus();
+(async function boot(){
+  if(!token()){ showLogin(); return; }
+  try{
+    const me = await api('/auth/me');
+    currentUser = me.user;
+    hideLogin(); applyRole();
+    await load(); updatePersonLists(); renderTable(); renderStats(); applyRole();
+    if(canAdmin()) loadUsers();
+  }catch(e){ showLogin(); }
+})();
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('logoutBtn').addEventListener('click', logout);
+document.getElementById('migrateBtn').addEventListener('click', migrateLocalData);
+document.getElementById('addUserBtn').addEventListener('click', addUser);
+document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+document.getElementById('filterBar').style.display = 'none';
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('searchInput').addEventListener('input', renderTable);
+document.getElementById('filterStart').addEventListener('change', e=>{
+  filter.start = e.target.value;
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));
+  refreshViews();
+});
+document.getElementById('filterEnd').addEventListener('change', e=>{
+  filter.end = e.target.value;
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));
+  refreshViews();
+});
+document.getElementById('resetFilterBtn').addEventListener('click', ()=>applyQuickRange('all'));
+document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>applyQuickRange(b.dataset.range)));
+document.getElementById('statsMonthSelect').addEventListener('change', e=>{
+  if(e.target.value==='custom') return;
+  selectStatsMonth(e.target.value);
+});
+[['fDoctor','doctor'],['fQc','qcPerson'],['fFeedback','feedback'],['fRectify','rectify']].forEach(pair=>{
+  document.getElementById(pair[0]).addEventListener('change', e=>{
+    attrFilter[pair[1]] = e.target.value;
+    renderStats();
+  });
+});
+document.getElementById('resetAttrBtn').addEventListener('click', ()=>{
+  Object.keys(attrFilter).forEach(k=>{ attrFilter[k]=''; });
+  renderStats();
+});
+document.getElementById('exportFilteredBtn').addEventListener('click', ()=>{
+  const d = filteredRecords();
+  if(!d.length){ toast('当前筛选条件下没有数据'); return; }
+  const allRows = recordRows(d);
+  const csv = '\uFEFF' + allRows.map(row=>row.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download(csv, `病历信息_筛选结果_${dateStr()}.csv`, 'text/csv;charset=utf-8');
+  toast(`已导出筛选结果 ${d.length} 条`);
+});
+document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+document.getElementById('exportXlsxBtn').addEventListener('click', ()=>{
+  if(!records.length){ toast('暂无数据可导出'); return; }
+  exportXLSX(recordRows(records), `病历信息_${dateStr()}.xlsx`, '病历信息');
+  toast('Excel 已导出');
+});
+document.getElementById('exportStatsXlsxBtn').addEventListener('click', ()=>{
+  const d = statsRecords();
+  if(!d.length){ toast('当前统计范围内没有数据'); return; }
+  exportXLSX(recordRows(d), `病历统计_${dateStr()}.xlsx`, '统计结果');
+  toast(`已导出当前统计 ${d.length} 条`);
+});
+document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+document.getElementById('sampleBtn').addEventListener('click', loadSample);
+document.getElementById('clearBtn').addEventListener('click', clearAll);
+document.getElementById('importFile').addEventListener('change', e=>{
+  if(e.target.files&&e.target.files[0]) importJSON(e.target.files[0]);
+  e.target.value = '';
+});
+/* ---------- 关于弹窗 ---------- */
+const aboutMask = document.getElementById('aboutMask');
+function openAbout(){ aboutMask.classList.remove('hidden'); document.getElementById('aboutCloseBtn').focus(); }
+function closeAbout(){ aboutMask.classList.add('hidden'); }
+document.getElementById('aboutBtn').addEventListener('click', openAbout);
+document.getElementById('aboutCloseBtn').addEventListener('click', closeAbout);
+document.getElementById('aboutOkBtn').addEventListener('click', closeAbout);
+aboutMask.addEventListener('click', e=>{ if(e.target===aboutMask) closeAbout(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !aboutMask.classList.contains('hidden')) closeAbout(); });
+</script>
+
+</body>
+</html>

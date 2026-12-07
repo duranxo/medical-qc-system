@@ -1,0 +1,5 @@
+# 统一使用 LF，保证 sh 脚本在 Ubuntu 上可直接执行
+* text=auto eol=lf
+
+# Windows PowerShell 脚本使用 CRLF
+*.ps1 text eol=crlf

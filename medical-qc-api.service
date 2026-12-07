@@ -1,0 +1,21 @@
+[Unit]
+Description=Medical Record QC API
+Documentation=https://nodejs.org/
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/medical-qc
+EnvironmentFile=/var/www/medical-qc/.env
+ExecStart=/usr/bin/node /var/www/medical-qc/server.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

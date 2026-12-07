@@ -1,0 +1,16 @@
+# 真实环境配置与密钥，绝不提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# 依赖与运行时产物
+node_modules/
+backups/
+*.log
+*.tar.gz
+.DS_Store
+Thumbs.db
